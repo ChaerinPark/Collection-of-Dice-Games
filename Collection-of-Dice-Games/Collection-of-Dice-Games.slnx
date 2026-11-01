@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Collection-of-Dice-Games/Collection-of-Dice-Games.vcxproj" />
+  <Project Path="Collection-of-Dice-Games/Collection-of-Dice-Games.vcxproj" Id="511d87d4-5747-4694-8acd-dfdf254d67e7" />
 </Solution>

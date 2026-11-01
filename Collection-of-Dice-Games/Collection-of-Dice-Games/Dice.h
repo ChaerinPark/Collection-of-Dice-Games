@@ -1,15 +1,25 @@
+//Name: Chaerin Park
+//Project: Collection of Dice Games
+//Course: C++ Programming
+//Fall 2026
+
 #pragma once
 
 #include <random>
 #include <stdexcept>
+#include <string>
 
 
 class Dice {
 public:
-	Dice(int num);
-	int Roll();
+    explicit Dice(int num);
+    void Roll();
+    int GetValue() const { return value; }
+    void DrawDice() const;
+    std::string GetDrawingLine(int row) const;
 
 private:
-	int num; //1d(num) 주사위의 가장 큰 눈 수
-	static std::mt19937 engine;	//난수 생성용 엔진 (static)
+    int num;
+    int value = 1;
+    static std::mt19937 engine;
 };
