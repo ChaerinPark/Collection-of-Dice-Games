@@ -13,6 +13,12 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Source Files\Games">
+      <UniqueIdentifier>{dee9ff50-c0eb-4d1e-8e01-a85970dd53c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Games">
+      <UniqueIdentifier>{0ca3941f-223e-492a-8560-3265e7139dcc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -21,11 +27,11 @@
     <ClCompile Include="Dice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="YachtDice.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="HighNumber.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Games</Filter>
+    </ClCompile>
+    <ClCompile Include="YachtDice.cpp">
+      <Filter>Source Files\Games</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -35,11 +41,11 @@
     <ClInclude Include="Game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="YachtDice.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="HighNumber.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Games</Filter>
+    </ClInclude>
+    <ClInclude Include="YachtDice.h">
+      <Filter>Header Files\Games</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
