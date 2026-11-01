@@ -3,12 +3,30 @@
 //Course: C++ Programming
 //Fall 2026
 
+#include "Game.h"
 #include "YachtDice.h"
+#include "HighNumber.h"
 
+#include <iostream>
+#include <array>
 
 int main() {
-    YachtDice game;
-    game.GameLoop();
+	std::array<Game*, 2> games = { new YachtDice(), new HighNumber() };
+
+	std::cout << "=== Collection of Dice Games ===\n\n";
+	std::cout << "게임을 선택하세요:\n";
+	std::cout << "1. Yacht Dice\n";
+	std::cout << "2. High Number\n";
+
+	int choice;
+	do {
+		std::cout << "게임 번호: ";
+		std::cin >> choice;
+		if (choice < 1 || choice > 2) {
+			std::cout << "잘못된 입력입니다. 번호를 다시 확인해주세요.\n";
+		}
+	} while (choice < 1 || choice > 2);
+	games[choice - 1]->GameLoop();
 
     return 0;
 }

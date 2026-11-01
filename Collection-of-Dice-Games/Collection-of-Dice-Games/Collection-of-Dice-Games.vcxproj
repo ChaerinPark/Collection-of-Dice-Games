@@ -140,12 +140,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Dice.cpp" />
+    <ClCompile Include="HighNumber.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="YachtDice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Dice.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="HighNumber.h" />
     <ClInclude Include="YachtDice.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

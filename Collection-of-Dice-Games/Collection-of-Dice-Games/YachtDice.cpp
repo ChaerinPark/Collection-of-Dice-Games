@@ -32,10 +32,6 @@ void YachtDice::GameLoop() {
 	do {
 		GameSet();
 		GamePlay();
-		if (inputClosed) {
-			std::cout << "\n입력이 종료되어 게임을 중단합니다.\n";
-			return;
-		}
 		GameEnd();
 	} while (playAgain);
 }

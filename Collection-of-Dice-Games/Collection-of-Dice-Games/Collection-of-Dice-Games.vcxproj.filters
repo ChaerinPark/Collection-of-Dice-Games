@@ -24,6 +24,9 @@
     <ClCompile Include="YachtDice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="HighNumber.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Dice.h">
@@ -33,6 +36,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="YachtDice.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="HighNumber.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
