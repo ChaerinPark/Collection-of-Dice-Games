@@ -146,6 +146,7 @@
     <ClCompile Include="YachtDice.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ConsoleInput.h" />
     <ClInclude Include="Dice.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="HighNumber.h" />

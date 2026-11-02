@@ -4,8 +4,11 @@
 //Fall 2026
 
 #include "YachtDice.h"
+#include "ConsoleInput.h"
 
 #include <iostream>
+#include <iomanip>
+#include <algorithm>
 #include <numeric>
 #include <string>
 #include <thread>
@@ -31,7 +34,11 @@ void YachtDice::GameLoop() {
 	PrintGameRules();
 	do {
 		GameSet();
+		if (inputClosed)
+			break;
 		GamePlay();
+		if (inputClosed)
+			break;
 		GameEnd();
 	} while (playAgain);
 }
@@ -72,11 +79,9 @@ void YachtDice::GameSet() {
 	std::cout << "\n=== 선공 결정 ===\n";
 	std::cout << "/roll을 입력해 주사위를 굴려주세요.\n";
 	do {
-		std::string input;
-		std::getline(std::cin, input);
-		while (input != "/roll") {
-			std::cout << "잘못된 입력입니다. /roll을 입력해 주사위를 굴려주세요.\n";
-			std::getline(std::cin, input);
+		if (!ConsoleInput::WaitForRoll()) {
+			inputClosed = true;
+			return;
 		}
 		playerSum = RollDicesForWhoGoesFirst();
 		std::cout << "\n플레이어: " << playerSum << '\n';
@@ -84,7 +89,7 @@ void YachtDice::GameSet() {
 
 		std::cout << "\n컴퓨터가 주사위를 굴리는 중입니다...\n";
 		std::this_thread::sleep_for(std::chrono::seconds(2));
-		
+
 		computerSum = RollDicesForWhoGoesFirst();
 		std::cout << "\n컴퓨터: " << computerSum << '\n';
 		DrawDices();
@@ -103,11 +108,9 @@ void  YachtDice::GamePlay() {
 		DrawBoard();
 		if (playerTurn) {
 			std::cout << "\n[플레이어의 턴]\n/roll을 입력해 주사위를 굴려주세요.\n";
-			std::string input;
-			std::getline(std::cin, input);
-			while (input != "/roll") {
-				std::cout << "잘못된 입력입니다. /roll을 입력해 주사위를 굴려주세요.\n";
-				std::getline(std::cin, input);
+			if (!ConsoleInput::WaitForRoll()) {
+				inputClosed = true;
+				return;
 			}
 			RollDices();
 			DrawDices();
@@ -129,6 +132,10 @@ void  YachtDice::GamePlay() {
 }
 
 void YachtDice::GameEnd() {
+	playAgain = false;
+	if (inputClosed)
+		return;
+
 	DrawBoard();
 	std::cout << "\n최종 점수 - 플레이어: " << playerScore
 		<< ", 컴퓨터: " << computerScore << '\n';
@@ -137,10 +144,11 @@ void YachtDice::GameEnd() {
 	else std::cout << "무승부!\n";
 	while (true) {
 		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-		int answer;
-		std::cin >> answer;
-		if (bool(answer))
+		int answer = 0;
+		if (!ConsoleInput::ReadInteger(answer)) {
+			inputClosed = true;
 			return;
+		}
 		if (answer == 0 || answer == 1) {
 			playAgain = answer == 1;
 			return;
@@ -164,8 +172,11 @@ void YachtDice::GameBoard() {
 		bool finished = false;
 		while (finished == false) {
 			std::cout << "기록할 항목 번호: ";
-			int number;
-			std::cin >> number;
+			int number = 0;
+			if (!ConsoleInput::ReadInteger(number)) {
+				inputClosed = true;
+				return;
+			}
 			if (number >= 1 && number <= 12 && board[number - 1] < 0) {
 				selected = number - 1;
 				playerScore = AddRecordedScore(playerScore, scores[selected]);

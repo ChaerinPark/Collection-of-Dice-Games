@@ -1,4 +1,5 @@
-﻿//Name: Chaerin Park
+﻿#include "ConsoleInput.h"
+//Name: Chaerin Park
 //Project: Collection of Dice Games
 //Course: C++ Programming
 //Fall 2026
@@ -34,7 +35,11 @@ void ShutTheBox::GameLoop() {
 	PrintGameRules();
 	do {
 		GameSet();
+		if (!std::cin)
+			break;
 		GamePlay();
+		if (!std::cin)
+			break;
 		GameEnd();
 	} while (playAgain);
 }
@@ -57,7 +62,8 @@ void ShutTheBox::GameSet() {
 void ShutTheBox::GamePlay() {
 	// 게임 플레이 로직 구현
 	DrawNumCards();
-	
+
+	//해당 게임은 각각 한 번씩의 턴만 주어짐
 	//차례인 사람이 주사위 2개를 굴림 -> 주사위 그림
 	//나온 주사위 눈의 합을 계산
 	//차례인 사람이 뒤집을 수 있는 카드 조합을 띄워줌
@@ -67,19 +73,26 @@ void ShutTheBox::GamePlay() {
 	//뒤집지 않은 카드가 있으면 다시 주사위를 굴림
 	//차례인 사람이 모든 카드를 뒤집었으면 게임 종료 -> 승리
 	//차례인 사람이 모든 카드를 뒤집지 못하고 주사위를 굴릴 수 없으면 상대에게 턴이 넘어감
+	//상대도 같은 과정을 반복하고, 모든 카드를 뒤집었거나 더 이상 뒤집을 수 있는 카드가 없으면 게임 종료
+	//게임 종료 시, 뒤집히지 않은 카드의 합을 계산하여 승자를 결정
 }
 
 void ShutTheBox::GameEnd() {
+	playAgain = false;
+	if (!std::cin)
+		return;
+
 	std::cout << "\n게임이 종료되었습니다.\n";
-	std::cout << "\n다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-	int input;
-	std::cin >> input;
-	while (input != 1 && input != 0) {
-		if (input != 1 && input != 0) {
-			std::cout << "잘못된 입력입니다. 1 또는 0을 입력해주세요.\n";
-			std::cin >> input;
+	while (true) {
+		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
+		int input = 0;
+		if (!ConsoleInput::ReadInteger(input))
+			return;
+		if (input == 0 || input == 1) {
+			playAgain = (input == 1);
+			return;
 		}
-		playAgain = (input == 1);
+		std::cout << "잘못된 입력입니다. 1 또는 0을 입력해주세요.\n";
 	}
 }
 
@@ -89,11 +102,9 @@ void ShutTheBox::RollDiceForWhoGoesFirst() {
 	int playerRoll = 0;
 	int comRoll = 0;
 
-	std::string input;
-	std::getline(std::cin, input);
-	while (input != "/roll") {
-		std::cout << "잘못된 입력입니다. /roll을 입력해 주사위를 굴려주세요.\n";
-		std::getline(std::cin, input);
+	if (!ConsoleInput::WaitForRoll()) {
+		playAgain = false;
+		return;
 	}
 	dice.Roll();
 	playerRoll = dice.GetValue();
@@ -113,7 +124,7 @@ void ShutTheBox::RollDiceForWhoGoesFirst() {
 		std::cout << "플레이어 선공\n";
 	else
 		std::cout << "컴퓨터 선공\n";
-	
+
 	isPlayerTurn = playerRoll >= comRoll;
 }
 

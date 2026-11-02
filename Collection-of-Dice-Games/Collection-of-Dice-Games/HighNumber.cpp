@@ -4,6 +4,7 @@
 //Fall 2026
 
 #include "HighNumber.h"
+#include "ConsoleInput.h"
 
 #include <iostream>
 #include <thread>
@@ -22,7 +23,11 @@ void HighNumber::GameLoop() {
 	PrintGameRules();
 	do {
 		GameSet();
+		if (!std::cin)
+			break;
 		GamePlay();
+		if (!std::cin)
+			break;
 		GameEnd();
 	} while (playAgain);
 }
@@ -42,11 +47,9 @@ void HighNumber::GameSet() {
 
 void HighNumber::GamePlay() {
 	std::cout << "\n플레이어의 턴입니다. /roll을 입력해 주사위를 굴려주세요.\n";
-	std::string input;
-	std::getline(std::cin, input);
-	while (input != "/roll") {
-		std::cout << "잘못된 입력입니다. /roll을 입력해 주사위를 굴려주세요.\n";
-		std::getline(std::cin, input);
+	if (!ConsoleInput::WaitForRoll()) {
+		playAgain = false;
+		return;
 	}
 	dice->Roll();
 	playerValue = dice->GetValue();
@@ -68,15 +71,20 @@ void HighNumber::GamePlay() {
 }
 
 void HighNumber::GameEnd() {
+	playAgain = false;
+	if (!std::cin)
+		return;
+
 	std::cout << "\n게임이 종료되었습니다.\n";
-	std::cout << "\n다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-	int input;
-	std::cin >> input;
-	while (input != 1 && input != 0) {
-		if (input != 1 && input != 0) {
-			std::cout << "잘못된 입력입니다. 1 또는 0을 입력해주세요.\n";
-			std::cin >> input;
+	while (true) {
+		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
+		int input = 0;
+		if (!ConsoleInput::ReadInteger(input))
+			return;
+		if (input == 0 || input == 1) {
+			playAgain = (input == 1);
+			return;
 		}
-		playAgain = (input == 1);
+		std::cout << "잘못된 입력입니다. 1 또는 0을 입력해주세요.\n";
 	}
 }

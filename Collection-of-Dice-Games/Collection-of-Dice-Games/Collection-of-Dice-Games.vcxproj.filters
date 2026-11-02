@@ -53,5 +53,8 @@
     <ClInclude Include="ShutTheBox.h">
       <Filter>Header Files\Games</Filter>
     </ClInclude>
+    <ClInclude Include="ConsoleInput.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
