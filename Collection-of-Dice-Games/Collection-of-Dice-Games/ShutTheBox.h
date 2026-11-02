@@ -27,6 +27,7 @@ private:
 	void GamePlay() override;
 	void GameEnd() override;
 
+	void RollDiceForWhoGoesFirst();
 	void DrawNumCards();
 
 	std::array<Dice*, 2> dices;
@@ -34,4 +35,5 @@ private:
 	std::array<card*, 9> comNumCards;
 
 	bool playAgain = false;
+	bool isPlayerTurn = true;
 };

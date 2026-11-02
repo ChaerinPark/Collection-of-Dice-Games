@@ -78,14 +78,14 @@ void YachtDice::GameSet() {
 			std::cout << "잘못된 입력입니다. /roll을 입력해 주사위를 굴려주세요.\n";
 			std::getline(std::cin, input);
 		}
-		playerSum = RollDicesForWhoFirst();
+		playerSum = RollDicesForWhoGoesFirst();
 		std::cout << "\n플레이어: " << playerSum << '\n';
 		DrawDices();
 
 		std::cout << "\n컴퓨터가 주사위를 굴리는 중입니다...\n";
 		std::this_thread::sleep_for(std::chrono::seconds(2));
 		
-		computerSum = RollDicesForWhoFirst();
+		computerSum = RollDicesForWhoGoesFirst();
 		std::cout << "\n컴퓨터: " << computerSum << '\n';
 		DrawDices();
 		if (playerSum == computerSum) {
