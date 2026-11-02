@@ -27,7 +27,7 @@ private:
 	void DrawDices();
     void RollDices();
 
-    int RollDicesForWhoFirst();
+    int RollDicesForWhoGoesFirst();
     bool IsBoardFull() const;
     int AddRecordedScore(int total, int score);
 

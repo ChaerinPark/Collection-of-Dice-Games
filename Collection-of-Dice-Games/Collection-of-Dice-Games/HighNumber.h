@@ -23,4 +23,7 @@ private:
 
 	Dice* dice;
 	bool playAgain = false;
+
+	int playerValue;
+	int comValue;
 };

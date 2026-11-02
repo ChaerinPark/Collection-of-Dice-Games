@@ -222,7 +222,7 @@ void YachtDice::RollDices() {
 }
 
 
-int YachtDice::RollDicesForWhoFirst() {
+int YachtDice::RollDicesForWhoGoesFirst() {
 	int sum = 0;
 	for (const auto& dice : dices) {
 		dice->Roll();

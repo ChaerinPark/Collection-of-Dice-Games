@@ -33,6 +33,9 @@
     <ClCompile Include="YachtDice.cpp">
       <Filter>Source Files\Games</Filter>
     </ClCompile>
+    <ClCompile Include="ShutTheBox.cpp">
+      <Filter>Source Files\Games</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Dice.h">
@@ -45,6 +48,9 @@
       <Filter>Header Files\Games</Filter>
     </ClInclude>
     <ClInclude Include="YachtDice.h">
+      <Filter>Header Files\Games</Filter>
+    </ClInclude>
+    <ClInclude Include="ShutTheBox.h">
       <Filter>Header Files\Games</Filter>
     </ClInclude>
   </ItemGroup>

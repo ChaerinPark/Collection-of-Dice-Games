@@ -36,6 +36,8 @@ void HighNumber::PrintGameRules() {
 
 void HighNumber::GameSet() {
 	std::cout << "\n게임을 시작합니다.\n";
+	playerValue = 0;
+	comValue = 0;
 }
 
 void HighNumber::GamePlay() {
@@ -47,21 +49,21 @@ void HighNumber::GamePlay() {
 		std::getline(std::cin, input);
 	}
 	dice->Roll();
-	int playerValue = dice->GetValue();
+	playerValue = dice->GetValue();
 	std::cout << "플레이어가 굴린 숫자: " << playerValue << '\n';
 
 	std::this_thread::sleep_for(std::chrono::seconds(1));
 
 	std::cout << "\n컴퓨터의 턴입니다. 컴퓨터가 주사위를 굴리는 중입니다...\n";
 	dice->Roll();
-	int computerValue = dice->GetValue();
+	comValue = dice->GetValue();
 	std::this_thread::sleep_for(std::chrono::seconds(2));
-	std::cout << "컴퓨터가 굴린 숫자: " << computerValue << '\n';
+	std::cout << "컴퓨터가 굴린 숫자: " << comValue << '\n';
 
 	std::this_thread::sleep_for(std::chrono::seconds(1));
 
-	if (playerValue > computerValue) std::cout << "플레이어 승리!\n";
-	else if (playerValue < computerValue) std::cout << "컴퓨터 승리!\n";
+	if (playerValue > comValue) std::cout << "플레이어 승리!\n";
+	else if (playerValue < comValue) std::cout << "컴퓨터 승리!\n";
 	else std::cout << "무승부!\n";
 }
 
