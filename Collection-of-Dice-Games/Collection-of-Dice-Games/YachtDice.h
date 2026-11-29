@@ -50,4 +50,11 @@ private:
     "Choice", "Four of a Kind", "Full House",
     "Small Straight", "Large Straight", "Yacht"
     };
+
+    int SelectComputerCategory(const std::array<int, 12>& scores) const;
+
+    bool RerollPlayerDice();
+    bool RerollComputerDice();
+
+    void DrawTurnScreen(int rollCount, int maxRolls);
 };

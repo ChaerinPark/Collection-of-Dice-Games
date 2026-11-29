@@ -103,30 +103,49 @@ void YachtDice::GameSet() {
 	std::this_thread::sleep_for(std::chrono::seconds(1));
 }
 
-void  YachtDice::GamePlay() {
+void YachtDice::GamePlay() {
+	constexpr int maxRolls = 3;
+
+	// 선공 결정 화면에서 게임 화면으로 넘어갈 때 한 번만 지운다.
+	std::cout << "\x1b[2J\x1b[H";
+
 	while (!IsBoardFull()) {
-		DrawBoard();
+		DrawTurnScreen(0, maxRolls);
+
 		if (playerTurn) {
-			std::cout << "\n[플레이어의 턴]\n/roll을 입력해 주사위를 굴려주세요.\n";
+			std::cout << "/roll을 입력해 주사위를 굴려주세요.\n";
 			if (!ConsoleInput::WaitForRoll()) {
 				inputClosed = true;
 				return;
 			}
-			RollDices();
-			DrawDices();
-			GameBoard();
 		}
 		else {
-			std::cout << "\n[컴퓨터의 턴]\n컴퓨터가 주사위를 굴리는 중입니다...\n";
+			std::cout << "컴퓨터가 주사위를 굴리는 중입니다...\n" << std::flush;
 			std::this_thread::sleep_for(std::chrono::seconds(2));
-			RollDices();
-			DrawDices();
-			ThinkingForComputer();
-			GameBoard();
 		}
-		if (inputClosed) {
+
+		RollDices();
+		DrawTurnScreen(1, maxRolls);
+
+		for (int roll = 2; roll <= maxRolls; ++roll) {
+			const bool rerolled = playerTurn ? RerollPlayerDice() : RerollComputerDice();
+
+			if (inputClosed)
+				return;
+			if (!rerolled)
+				break;
+
+			DrawTurnScreen(roll, maxRolls);
+		}
+
+		GameBoard();
+		if (inputClosed)
 			return;
-		}
+
+		// 다음 화면이 기록 결과를 지우기 전에 읽을 시간을 준다.
+		std::cout << std::flush;
+		std::this_thread::sleep_for(std::chrono::seconds(2));
+
 		playerTurn = !playerTurn;
 	}
 }
@@ -189,11 +208,10 @@ void YachtDice::GameBoard() {
 		}
 	}
 	else {
-		for (int i = 0; i < 12; ++i) {
-			if (board[i] < 0 && (selected < 0 || scores[i] > scores[selected])) {
-				selected = i;
-			}
-		}
+		selected = SelectComputerCategory(scores);
+		if (selected < 0)
+			return;
+
 		computerScore = AddRecordedScore(computerScore, scores[selected]);
 	}
 
@@ -298,4 +316,179 @@ std::array<int, 12> YachtDice::CalculateScores() const {
 		scores[10] = 30;
 	}
 	return scores;
+}
+
+int YachtDice::SelectComputerCategory(
+	const std::array<int, 12>& scores) const {
+	constexpr int choiceIndex = 6;
+	constexpr int specialPriority[] = { 11, 10, 9, 8, 7 };
+
+	for (int index : specialPriority) {
+		if (computerBoard[index] < 0 && scores[index] > 0)
+			return index;
+	}
+
+	//숫자 항목
+	for (int index = 5; index >= 0; --index) {
+		const int face = index + 1;
+		if (computerBoard[index] < 0 && scores[index] >= face * 3)
+			return index;
+	}
+
+	const int filledCount = 12 - static_cast<int>(
+		std::count(computerBoard.begin(), computerBoard.end(), -1));
+
+	//choice
+	int choiceMinimum = 23;
+	if (filledCount >= 8)
+		choiceMinimum = 17;
+	else if (filledCount >= 4)
+		choiceMinimum = 20;
+
+	const bool choiceOpen = computerBoard[choiceIndex] < 0;
+	if (choiceOpen && scores[choiceIndex] >= choiceMinimum)
+		return choiceIndex;
+
+	int best = -1;
+	for (int index = 0; index < 12; ++index) {
+		if (index == choiceIndex || computerBoard[index] >= 0)
+			continue;
+
+		if (best < 0 || scores[index] > scores[best])
+			best = index;
+	}
+
+	if (best >= 0 && scores[best] > 0)
+		return best;
+
+	if (choiceOpen)
+		return choiceIndex;
+
+	return best;
+}
+
+bool YachtDice::RerollPlayerDice() {
+	while (true) {
+		std::cout << "다시 굴릴 위치를 입력하세요 "
+			<< "(예: 135, 0: 점수 기록): ";
+
+		int positions = 0;
+		if (!ConsoleInput::ReadInteger(positions)) {
+			inputClosed = true;
+			return false;
+		}
+
+		if (positions == 0)
+			return false;
+
+		std::array<bool, 5> reroll{};
+		bool valid = positions > 0;
+
+		for (int number = positions; valid && number > 0; number /= 10) {
+			const int position = number % 10;
+			if (position < 1 || position > 5 || reroll[position - 1])
+				valid = false;
+			else
+				reroll[position - 1] = true;
+		}
+
+		if (!valid) {
+			std::cout << "1~5 사이의 위치를 중복 없이 입력해주세요.\n";
+			continue;
+		}
+
+		for (std::size_t i = 0; i < dices.size(); ++i) {
+			if (reroll[i])
+				dices[i]->Roll();
+		}
+		return true;
+	}
+}
+
+bool YachtDice::RerollComputerDice() {
+	constexpr int choiceIndex = 6;
+	constexpr int fourOfAKindIndex = 7;
+	constexpr int yachtIndex = 11;
+
+	const auto scores = CalculateScores();
+	const int selected = SelectComputerCategory(scores);
+	if (selected < 0)
+		return false;
+
+	const int filledCount = 12 - static_cast<int>(
+		std::count(computerBoard.begin(), computerBoard.end(), -1));
+
+	int choiceMinimum = 23;
+	if (filledCount >= 8)
+		choiceMinimum = 17;
+	else if (filledCount >= 4)
+		choiceMinimum = 20;
+
+	if (selected > choiceIndex && scores[selected] > 0)
+		return false;
+	if (selected < choiceIndex && scores[selected] >= (selected + 1) * 3)
+		return false;
+	if (selected == choiceIndex && scores[selected] >= choiceMinimum)
+		return false;
+
+	const bool choiceOpen = computerBoard[choiceIndex] < 0;
+	const bool matchingCategoryOpen =
+		computerBoard[fourOfAKindIndex] < 0 ||
+		computerBoard[yachtIndex] < 0;
+
+	int keepFace = 0;
+	int mostMatches = 1;
+
+	for (int face = 6; face >= 1; --face) {
+		const int matches = scores[face - 1] / face;
+		const bool upperOpen = computerBoard[face - 1] < 0;
+
+		if ((upperOpen || matchingCategoryOpen) && matches > mostMatches) {
+			keepFace = face;
+			mostMatches = matches;
+		}
+	}
+
+	std::array<bool, 5> reroll{};
+	bool hasReroll = false;
+
+	for (std::size_t i = 0; i < dices.size(); ++i) {
+		const int face = dices[i]->GetValue();
+		const bool keep = keepFace != 0 ? face == keepFace
+			: choiceOpen && face >= 5;
+		reroll[i] = !keep;
+		if (reroll[i])
+			hasReroll = true;
+	}
+
+	if (!hasReroll)
+		return false;
+
+	std::cout << "컴퓨터가 다시 굴릴 주사위:";
+	for (std::size_t i = 0; i < dices.size(); ++i) {
+		if (reroll[i])
+			std::cout << ' ' << i + 1 << "번";
+	}
+	std::cout << '\n' << std::flush;
+	std::this_thread::sleep_for(std::chrono::seconds(2));
+
+	for (std::size_t i = 0; i < dices.size(); ++i) {
+		if (reroll[i])
+			dices[i]->Roll();
+	}
+	return true;
+}
+
+void YachtDice::DrawTurnScreen(int rollCount, int maxRolls) {
+	std::cout << "\x1b[2J\x1b[H";  // 화면을 지우고 커서를 맨 위로 이동
+	DrawBoard();
+
+	std::cout << "[주사위 굴림: " << rollCount << " / " << maxRolls << "]\n";
+
+	if (rollCount > 0)
+		DrawDices();
+	else
+		std::cout << "\n\n\n\n\n";	// 주사위 그려질 자리 확보
+
+	std::cout << (playerTurn ? "\n[플레이어의 턴]\n" : "\n[컴퓨터의 턴]\n") << std::flush;
 }
