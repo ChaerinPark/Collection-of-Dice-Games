@@ -48,6 +48,6 @@ private:
     const std::array<const char*, 12> categoryNames = {
     "Ones", "Twos", "Threes", "Fours", "Fives", "Sixes",
     "Choice", "Four of a Kind", "Full House",
-    "Little Straight", "Big Straight", "Yacht"
+    "Small Straight", "Large Straight", "Yacht"
     };
 };

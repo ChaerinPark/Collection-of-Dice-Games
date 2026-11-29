@@ -11,7 +11,7 @@
 #include <thread>
 
 
-ShutTheBox::ShutTheBox() {
+ShutTheBox::ShutTheBox() : playerScore(0), comScore(0) {
 	dices[0] = new Dice(6);
 	dices[1] = new Dice(6);
 
@@ -49,32 +49,145 @@ void ShutTheBox::PrintGameRules() {
 		<< "=== Shut The Box ===\n"
 		<< "두 개의 주사위를 굴려 나온 숫자의 합에 해당하는 카드 조합을 뒤집어야 합니다.\n"
 		<< "예를 들어, 두 주사위 눈의 합이 7인 경우, 뒤집을 수 있는 카드의 조합은 다음과 같습니다:\n\n"
-		<< "[ 7 ]\n[ 1 ] [ 6 ]\n[ 2 ] [ 5 ]\n[ 3 ] [ 4 ]\n\n"
+		<< "[ 7 ]\n[ 1 ] [ 6 ]\n[ 2 ] [ 5 ]\n[ 3 ] [ 4 ]\n[ 1 ] [ 2 ] [ 4 ]\n\n"
 		<< "모든 카드를 뒤집으면 승리합니다.\n"
 		<< "만약 두 플레이어 모두 모든 숫자 카드를 뒤집지 못한 경우, 뒤집히지 않은 카드의 합이 적은 사람이 승리합니다.\n\n";
 }
 
 void ShutTheBox::GameSet() {
+	ClearConsole();
+
 	std::cout << "\n게임을 시작합니다.\n";
-	RollDiceForWhoGoesFirst();
+	
+	//카드 초기화
+	for (card* c : playerNumCards)
+		c->isFlipped = false;
+	for (card* c : comNumCards)
+		c->isFlipped = false;
+	
+	//점수 초기화
+	playerScore = 0;
+	comScore = 0;
 }
 
 void ShutTheBox::GamePlay() {
-	// 게임 플레이 로직 구현
-	DrawNumCards();
+	RollDiceForWhoGoesFirst();
 
-	//해당 게임은 각각 한 번씩의 턴만 주어짐
-	//차례인 사람이 주사위 2개를 굴림 -> 주사위 그림
-	//나온 주사위 눈의 합을 계산
-	//차례인 사람이 뒤집을 수 있는 카드 조합을 띄워줌
-	//선택한 카드 조합이 유효한지 확인
-	//유효하면 선택한 카드 조합을 뒤집음
-	//차례인 사람이 모든 카드를 뒤집었는지 확인
-	//뒤집지 않은 카드가 있으면 다시 주사위를 굴림
-	//차례인 사람이 모든 카드를 뒤집었으면 게임 종료 -> 승리
-	//차례인 사람이 모든 카드를 뒤집지 못하고 주사위를 굴릴 수 없으면 상대에게 턴이 넘어감
-	//상대도 같은 과정을 반복하고, 모든 카드를 뒤집었거나 더 이상 뒤집을 수 있는 카드가 없으면 게임 종료
-	//게임 종료 시, 뒤집히지 않은 카드의 합을 계산하여 승자를 결정
+	for (int turn = 0; turn < 2; ++turn) {
+		auto& cards = isPlayerTurn ? playerNumCards : comNumCards;
+		int& score = isPlayerTurn ? playerScore : comScore;
+		const char* name = isPlayerTurn ? "플레이어" : "컴퓨터";
+
+		std::cout << '\n' << name << "의 턴입니다.\n";
+		std::this_thread::sleep_for(std::chrono::seconds(2));
+
+		while (true) {
+			if (isPlayerTurn) {
+				std::cout << "/roll을 입력해 주사위를 굴려주세요: ";
+				if (!ConsoleInput::WaitForRoll())
+					return;
+			}
+			else {
+				std::cout << std::flush;
+				std::this_thread::sleep_for(std::chrono::seconds(2));
+			}
+
+			ClearConsole();
+			DrawNumCards();
+
+			int target = 0;
+			for (Dice* dice : dices) {
+				dice->Roll();
+				dice->DrawDice();
+				target += dice->GetValue();
+			}
+			std::cout << "주사위 합: " << target << '\n';
+
+			// 비트 하나가 카드 한 장을 나타낸다.
+			int available = 0;
+			for (int i = 0; i < 9; ++i) {
+				if (!cards[i]->isFlipped)
+					available |= 1 << i;
+			}
+
+			std::vector<int> choices;
+			for (int mask = 1; mask < (1 << 9); ++mask) {
+				if ((mask & available) != mask)
+					continue;
+
+				int sum = 0;
+				for (int i = 0; i < 9; ++i) {
+					if (mask & (1 << i))
+						sum += cards[i]->num;
+				}
+				if (sum == target)
+					choices.push_back(mask);
+			}
+
+			if (choices.empty()) {
+				std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::cout << "뒤집을 수 있는 카드 조합이 없으므로 턴을 종료합니다.\n";
+				break;
+			}
+
+			int choice = 1;
+			if (isPlayerTurn) {
+				const int count = static_cast<int>(choices.size());
+
+				for (int j = 0; j < count; ++j) {
+					std::cout << j + 1 << ": ";
+					for (int i = 0; i < 9; ++i) {
+						if (choices[j] & (1 << i))
+							std::cout << "[ " << cards[i]->num << " ] ";
+					}
+					std::cout << '\n';
+				}
+
+				do {
+					std::cout << "조합 번호를 선택하세요 (1~" << count << "): ";
+					if (!ConsoleInput::ReadInteger(choice))
+						return;
+				} while (choice < 1 || choice > count);
+			}
+
+			const int selected = choices[choice - 1];
+
+			std::cout << (isPlayerTurn ? "플레이어가 고른 카드: " : "컴퓨터가 고른 카드: ");
+
+			for (int i = 0; i < 9; ++i) {
+				if (selected & (1 << i)) {
+					cards[i]->isFlipped = true;
+					std::cout << "[ " << cards[i]->num << " ] ";
+				}
+			}
+			std::cout << '\n';
+
+			if (!isPlayerTurn) {
+				std::cout << std::flush;
+				std::this_thread::sleep_for(std::chrono::seconds(2));
+			}
+
+			if (selected == available) {
+				std::cout << name << " 승리! 모든 카드를 뒤집었습니다.\n";
+				return;
+			}
+		}
+
+		for (const card* c : cards) {
+			if (!c->isFlipped)
+				score += c->num;
+		}
+		isPlayerTurn = !isPlayerTurn;
+	}
+
+	std::cout << "\n남은 카드의 합 - 플레이어: " << playerScore
+		<< ", 컴퓨터: " << comScore << '\n';
+
+	if (playerScore == comScore)
+		std::cout << "무승부입니다.\n";
+	else
+		std::cout << (playerScore < comScore ? "플레이어" : "컴퓨터")
+		<< " 승리!\n";
 }
 
 void ShutTheBox::GameEnd() {
@@ -107,16 +220,18 @@ void ShutTheBox::RollDiceForWhoGoesFirst() {
 		return;
 	}
 	dice.Roll();
+	dice.DrawDice();
 	playerRoll = dice.GetValue();
 	std::cout << "플레이어가 굴린 숫자: " << playerRoll << '\n';
 
 	std::this_thread::sleep_for(std::chrono::seconds(1));
 
-	std::cout << "\n컴퓨터의 턴입니다. 컴퓨터가 주사위를 굴리는 중입니다...\n";
+	std::cout << "\n\r컴퓨터의 턴입니다. 컴퓨터가 주사위를 굴리는 중입니다...\n";
 	dice.Roll();
-	comRoll = dice.GetValue();
 	std::this_thread::sleep_for(std::chrono::seconds(2));
-	std::cout << "컴퓨터가 굴린 숫자: " << comRoll << '\n';
+	dice.DrawDice();
+	comRoll = dice.GetValue();
+	std::cout << "\r\x1b[2k컴퓨터가 굴린 숫자: " << comRoll << '\n';
 
 	std::this_thread::sleep_for(std::chrono::seconds(1));
 

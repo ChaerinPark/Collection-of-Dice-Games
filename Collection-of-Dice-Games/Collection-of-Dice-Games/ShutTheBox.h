@@ -34,6 +34,9 @@ private:
 	std::array<card*, 9> playerNumCards;
 	std::array<card*, 9> comNumCards;
 
+	int playerScore;
+	int comScore;
+
 	bool playAgain = false;
 	bool isPlayerTurn = true;
 };

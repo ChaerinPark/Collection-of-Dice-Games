@@ -1,9 +1,11 @@
-//Name: Chaerin Park
+﻿//Name: Chaerin Park
 //Project: Collection of Dice Games
 //Course: C++ Programming
 //Fall 2026
 
 #pragma once
+
+#include <iostream>
 
 
 class Game {
@@ -15,6 +17,10 @@ public:
 		GameSet();
 		GamePlay();
 		GameEnd();
+	}
+
+	void ClearConsole() {
+		std::cout << "\x1b[2J\x1b[H";
 	}
 
 	virtual void PrintGameRules() = 0;
