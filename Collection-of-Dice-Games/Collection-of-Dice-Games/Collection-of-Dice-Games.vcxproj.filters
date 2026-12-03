@@ -36,6 +36,9 @@
     <ClCompile Include="ShutTheBox.cpp">
       <Filter>Source Files\Games</Filter>
     </ClCompile>
+    <ClCompile Include="Farkle.cpp">
+      <Filter>Source Files\Games</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Dice.h">
@@ -55,6 +58,9 @@
     </ClInclude>
     <ClInclude Include="ConsoleInput.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Farkle.h">
+      <Filter>Header Files\Games</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

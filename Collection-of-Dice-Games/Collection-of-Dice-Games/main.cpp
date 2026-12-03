@@ -8,18 +8,21 @@
 #include "YachtDice.h"
 #include "HighNumber.h"
 #include "ShutTheBox.h"
+#include "Farkle.h"
 
 #include <iostream>
 #include <array>
 
 int main() {
-	std::array<Game*, 3> games = { new YachtDice(), new HighNumber(), new ShutTheBox()};
+	std::array<Game*, 4> games
+		= { new HighNumber(), new YachtDice(), new ShutTheBox(), new Farkle };
 
 	std::cout << "=== Collection of Dice Games ===\n\n";
 	std::cout << "게임을 선택하세요:\n";
-	std::cout << "1. Yacht Dice\n";
-	std::cout << "2. High Number\n";
+	std::cout << "1. High Number\n";
+	std::cout << "2. Yacht Dice\n";
 	std::cout << "3. Shut the Box\n";
+	std::cout << "4. Farkle\n";
 
 	int choice = 0;
 	do {
@@ -29,10 +32,10 @@ int main() {
 				delete game;
 			return 0;
 		}
-		if (choice < 1 || choice > 3) {
+		if (choice < 1 || choice > 5) {
 			std::cout << "잘못된 입력입니다. 번호를 다시 확인해주세요.\n";
 		}
-	} while (choice < 1 || choice > 3);
+	} while (choice < 1 || choice > 5);
 	games[choice - 1]->GameLoop();
 
 	for (Game* game : games)
