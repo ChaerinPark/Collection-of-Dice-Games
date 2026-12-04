@@ -1,0 +1,5 @@
+프로젝트 Github
+https://github.com/ChaerinPark/Collection-of-Dice-Games
+
+시연 영상
+https://youtu.be/N6bmzUU59sc
