@@ -5,6 +5,7 @@
 
 #include "YachtDice.h"
 #include "ConsoleInput.h"
+#include "Color.h"
 
 #include <iostream>
 #include <iomanip>
@@ -45,6 +46,7 @@ void YachtDice::GameLoop() {
 
 void YachtDice::PrintGameRules() {
 	std::cout
+		<< "==================================\n\n"
 		<< "=== Yacht Dice ===\n"
 		<< "주사위 5개를 굴려 각 항목에 점수를 기록합니다. 총점이 높은 사람이 승리합니다.\n"
 		<< "각 턴에는 5개를 한 번 굴리고, 빈 점수표에 채워넣을 수 있습니다.\n"
@@ -56,7 +58,8 @@ void YachtDice::PrintGameRules() {
 		<< "Small Straight : 연속되는 숫자가 4개 있으면 30점.\n"
 		<< "Large Straight : 연속되는 숫자가 5개 있으면 30점.\n"
 		<< "Yacht          : 다섯 개의 눈이 모두 같으면 50점.\n\n"
-		<< "선공은 주사위 5개의 합이 큰 쪽이며, 동점이면 다시 굴립니다.\n";
+		<< "선공은 주사위 5개의 합이 큰 쪽이며, 동점이면 다시 굴립니다.\n\n"
+		<< "==================================\n\n";
 }
 
 
@@ -72,6 +75,7 @@ void YachtDice::GameSet() {
 
 	playAgain = false;
 	inputClosed = false;
+	held.fill(false);
 
 	int playerSum;
 	int computerSum;
@@ -238,13 +242,15 @@ void YachtDice::DrawBoard() {
 void YachtDice::DrawDices() {
 	for (int row = 0; row < 5; ++row) {
 		for (std::size_t i = 0; i < dices.size(); ++i) {
-			std::cout << dices[i]->GetDrawingLine(row) << "  ";
+			std::cout << Color::Paint(dices[i]->GetDrawingLine(row),
+				held[i] ? Color::Code::Green : Color::Code::None) << "  ";
 		}
 		std::cout << '\n';
 	}
 }
 
 void YachtDice::RollDices() {
+	held.fill(false);
 	for (auto& dice : dices) {
 		dice->Roll();
 	}
@@ -398,6 +404,7 @@ bool YachtDice::RerollPlayerDice() {
 		}
 
 		for (std::size_t i = 0; i < dices.size(); ++i) {
+			held[i] = !reroll[i];
 			if (reroll[i])
 				dices[i]->Roll();
 		}
@@ -473,6 +480,7 @@ bool YachtDice::RerollComputerDice() {
 	std::this_thread::sleep_for(std::chrono::seconds(2));
 
 	for (std::size_t i = 0; i < dices.size(); ++i) {
+		held[i] = !reroll[i];
 		if (reroll[i])
 			dices[i]->Roll();
 	}

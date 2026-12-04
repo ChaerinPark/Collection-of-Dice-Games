@@ -5,6 +5,7 @@
 //Fall 2026
 
 #include "ShutTheBox.h"
+#include "Color.h"
 
 #include <iostream>
 #include <chrono>
@@ -16,8 +17,8 @@ ShutTheBox::ShutTheBox() : playerScore(0), comScore(0) {
 	dices[1] = new Dice(6);
 
 	for (int i = 0; i < 9; ++i) {
-		playerNumCards[i] = new card{i + 1, false};
-		comNumCards[i] = new card{i + 1, false};
+		playerNumCards[i] = new card{ i + 1, false };
+		comNumCards[i] = new card{ i + 1, false };
 	}
 }
 
@@ -46,25 +47,25 @@ void ShutTheBox::GameLoop() {
 
 void ShutTheBox::PrintGameRules() {
 	std::cout
+		<< "==================================\n\n"
 		<< "=== Shut The Box ===\n"
 		<< "두 개의 주사위를 굴려 나온 숫자의 합에 해당하는 카드 조합을 뒤집어야 합니다.\n"
 		<< "예를 들어, 두 주사위 눈의 합이 7인 경우, 뒤집을 수 있는 카드의 조합은 다음과 같습니다:\n\n"
 		<< "[ 7 ]\n[ 1 ] [ 6 ]\n[ 2 ] [ 5 ]\n[ 3 ] [ 4 ]\n[ 1 ] [ 2 ] [ 4 ]\n\n"
 		<< "모든 카드를 뒤집으면 승리합니다.\n"
-		<< "만약 두 플레이어 모두 모든 숫자 카드를 뒤집지 못한 경우, 뒤집히지 않은 카드의 합이 적은 사람이 승리합니다.\n\n";
+		<< "만약 두 플레이어 모두 모든 숫자 카드를 뒤집지 못한 경우, 뒤집히지 않은 카드의 합이 적은 사람이 승리합니다.\n\n"
+		<< "==================================\n\n";
 }
 
 void ShutTheBox::GameSet() {
-	ClearConsole();
-
 	std::cout << "\n게임을 시작합니다.\n";
-	
+
 	//카드 초기화
 	for (card* c : playerNumCards)
 		c->isFlipped = false;
 	for (card* c : comNumCards)
 		c->isFlipped = false;
-	
+
 	//점수 초기화
 	playerScore = 0;
 	comScore = 0;
@@ -251,7 +252,7 @@ void ShutTheBox::DrawNumCards() {
 				std::cout << "[ " << playerNumCards[i]->num << " ] ";
 			}
 			else {
-				std::cout << "[ - ] ";
+				std::cout << Color::Paint("[ - ] ", Color::Code::Gray);
 			}
 		}
 	}
@@ -262,7 +263,7 @@ void ShutTheBox::DrawNumCards() {
 				std::cout << "[ " << comNumCards[i]->num << " ] ";
 			}
 			else {
-				std::cout << "[ - ] ";
+				std::cout << Color::Paint("[ - ] ", Color::Code::Gray);
 			}
 		}
 	}

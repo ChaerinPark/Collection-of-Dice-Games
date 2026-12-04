@@ -147,6 +147,7 @@
     <ClCompile Include="YachtDice.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Color.h" />
     <ClInclude Include="ConsoleInput.h" />
     <ClInclude Include="Dice.h" />
     <ClInclude Include="Farkle.h" />

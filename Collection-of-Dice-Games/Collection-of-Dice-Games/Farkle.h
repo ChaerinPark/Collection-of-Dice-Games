@@ -29,7 +29,7 @@ private:
 	void RollUnheldDice();
 
 	void DrawScoreBoard() const;
-	void DrawDices() const;
+	void DrawDices(bool farkle) const;
 
 	bool HasScoringDice() const;
 	bool SelectPlayerDice();

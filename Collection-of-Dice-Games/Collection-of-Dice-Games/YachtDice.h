@@ -12,30 +12,31 @@
 
 class YachtDice : public Game {
 public:
-	YachtDice();
+    YachtDice();
     ~YachtDice();
-	void GameLoop() override;
-	void PrintGameRules() override;
+    void GameLoop() override;
+    void PrintGameRules() override;
 
 private:
-	void GameSet() override;
-	void GamePlay() override;
-	void GameEnd() override;
+    void GameSet() override;
+    void GamePlay() override;
+    void GameEnd() override;
 
-	void GameBoard();
-	void DrawBoard();
-	void DrawDices();
+    void GameBoard();
+    void DrawBoard();
+    void DrawDices();
     void RollDices();
 
     int RollDicesForWhoGoesFirst();
     bool IsBoardFull() const;
     int AddRecordedScore(int total, int score);
 
-	void ThinkingForComputer();
+    void ThinkingForComputer();
 
     std::vector<Dice*> dices;
     std::array<int, 12> playerBoard;
     std::array<int, 12> computerBoard;
+    std::array<bool, 5> held{};
     std::array<int, 12> CalculateScores() const;
 
     int playerScore = 0;

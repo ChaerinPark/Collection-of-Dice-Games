@@ -5,6 +5,7 @@
 
 #include "Farkle.h"
 #include "ConsoleInput.h"
+#include "Color.h"
 
 #include <chrono>
 #include <cstddef>
@@ -97,6 +98,7 @@ void Farkle::PrintGameRules() {
 	ClearConsole();
 
 	std::cout
+		<< "==================================\n\n"
 		<< "=== Farkle ===\n"
 		<< "주사위 6개를 굴려 점수 조합을 보관하고, 턴 점수를 쌓는 게임입니다.\n"
 		<< "먼저 " << kTargetScore << "점 이상이 되면 상대에게 마지막 턴이 주어지며, 최종 총점이 높은 사람이 승리합니다.\n\n"
@@ -111,7 +113,8 @@ void Farkle::PrintGameRules() {
 		<< "2. 보관 후 남은 주사위로 계속 굴리거나, 이번 턴 점수를 확정할 수 있습니다.\n"
 		<< "3. 주사위 6개를 모두 보관하면 핫 다이스! 6개를 다시 굴릴 수 있습니다.\n"
 		<< "4. 굴렸을 때 점수가 나는 주사위가 하나도 없으면 Farkle! 이번 턴 점수를 모두 잃습니다.\n"
-		<< "5. 처음 점수를 확정하려면 이번 턴 점수가 " << kEntryScore << "점 이상이어야 합니다.\n\n";
+		<< "5. 처음 점수를 확정하려면 이번 턴 점수가 " << kEntryScore << "점 이상이어야 합니다.\n\n"
+		<< "==================================\n\n";
 }
 
 void Farkle::GameSet() {
@@ -219,27 +222,33 @@ bool Farkle::isAllFalse(const std::array<bool, 6>& arr) {
 void Farkle::PlayTurn() {
 	turnScore = 0;
 	held.fill(false);
+	bool firstRoll = true;
 
 	while (true) {
 		ClearConsole();
 		DrawScoreBoard();
 
 		if (isPlayerTurn) {
-			std::cout << "/roll을 입력해 주사위를 굴려주세요.\n";
-			if (!ConsoleInput::WaitForRoll()) {
-				inputClosed = true;
-				return;
+			// 턴의 첫 굴림만 /roll로 시작하고, 보관 후의 재굴림은 자동으로 진행한다.
+			if (firstRoll) {
+				std::cout << "/roll을 입력해 주사위를 굴려주세요.\n";
+				if (!ConsoleInput::WaitForRoll()) {
+					inputClosed = true;
+					return;
+				}
 			}
 		}
 		else {
 			std::cout << "컴퓨터가 주사위를 굴리는 중입니다...\n" << std::flush;
 			std::this_thread::sleep_for(std::chrono::seconds(2));
 		}
+		firstRoll = false;
 
 		RollUnheldDice();
-		DrawDices();
+		const bool farkle = !HasScoringDice();
+		DrawDices(farkle);
 
-		if (!HasScoringDice()) {
+		if (farkle) {
 			std::cout << "\nFarkle! 점수가 나는 주사위가 없어 이번 턴 점수 "
 				<< turnScore << "점을 잃었습니다.\n";
 			turnScore = 0;
@@ -293,10 +302,16 @@ void Farkle::DrawScoreBoard() const {
 		<< (isPlayerTurn ? "[플레이어의 턴]\n" : "[컴퓨터의 턴]\n");
 }
 
-void Farkle::DrawDices() const {
+void Farkle::DrawDices(bool farkle) const {
 	for (int row = 0; row < 5; ++row) {
-		for (const Dice* dice : dices)
-			std::cout << dice->GetDrawingLine(row) << "  ";
+		for (std::size_t i = 0; i < dices.size(); ++i) {
+			Color::Code color = Color::Code::None;
+			if (farkle)
+				color = Color::Code::Red;
+			else if (held[i])
+				color = Color::Code::Green;
+			std::cout << Color::Paint(dices[i]->GetDrawingLine(row), color) << "  ";
+		}
 		std::cout << '\n';
 	}
 
