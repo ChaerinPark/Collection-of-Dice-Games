@@ -142,6 +142,7 @@
     <ClCompile Include="Dice.cpp" />
     <ClCompile Include="Farkle.cpp" />
     <ClCompile Include="HighNumber.cpp" />
+    <ClCompile Include="LiarsDice.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="ShutTheBox.cpp" />
     <ClCompile Include="YachtDice.cpp" />
@@ -153,6 +154,7 @@
     <ClInclude Include="Farkle.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="HighNumber.h" />
+    <ClInclude Include="LiarsDice.h" />
     <ClInclude Include="ShutTheBox.h" />
     <ClInclude Include="YachtDice.h" />
   </ItemGroup>
