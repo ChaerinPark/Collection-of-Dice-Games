@@ -22,8 +22,6 @@ private:
 	void GameSet() override;
 	void GamePlay() override;
 	void GameEnd() override;
-
-	void DecideFirstPlayer();
 	void PlayRound();
 	void StartRound();
 	void RollAllDices();
@@ -48,8 +46,6 @@ private:
 	int bidFace = 0;
 	bool hasBid = false;
 	bool bidByPlayer = false;
-
-	bool playerTurn = true;
 	bool playAgain = false;
 	bool inputClosed = false;
 };

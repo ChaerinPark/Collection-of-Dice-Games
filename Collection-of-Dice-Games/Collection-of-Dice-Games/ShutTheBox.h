@@ -26,8 +26,6 @@ private:
 	void GameSet() override;
 	void GamePlay() override;
 	void GameEnd() override;
-
-	void RollDiceForWhoGoesFirst();
 	void DrawNumCards();
 
 	std::array<Dice*, 2> dices;
@@ -38,5 +36,4 @@ private:
 	int comScore;
 
 	bool playAgain = false;
-	bool isPlayerTurn = true;
 };

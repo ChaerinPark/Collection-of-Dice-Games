@@ -42,7 +42,6 @@ private:
     int playerScore = 0;
     int computerScore = 0;
 
-    bool playerTurn = true;
     bool playAgain = false;
     bool inputClosed = false;
 

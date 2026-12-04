@@ -141,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="Dice.cpp" />
     <ClCompile Include="Farkle.cpp" />
+    <ClCompile Include="Game.cpp" />
     <ClCompile Include="HighNumber.cpp" />
     <ClCompile Include="LiarsDice.cpp" />
     <ClCompile Include="main.cpp" />

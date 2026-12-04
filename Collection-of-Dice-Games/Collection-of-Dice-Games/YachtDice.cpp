@@ -67,6 +67,7 @@ void YachtDice::PrintGameRules() {
 
 
 void YachtDice::GameSet() {
+	PrintGameStart();
 	playerScore = 0;
 	computerScore = 0;
 
@@ -102,8 +103,8 @@ void YachtDice::GameSet() {
 			std::cout << "\n동점이므로 다시 굴립니다.\n";
 		}
 	} while (playerSum == computerSum);
-	playerTurn = playerSum > computerSum;
-	std::cout << (playerTurn ? "\n플레이어 선공\n" : "\n컴퓨터 선공\n");
+	isPlayerTurn = playerSum > computerSum;
+	std::cout << (isPlayerTurn ? "\n플레이어 선공\n" : "\n컴퓨터 선공\n");
 	std::this_thread::sleep_for(std::chrono::seconds(1));
 }
 
@@ -116,7 +117,7 @@ void YachtDice::GamePlay() {
 	while (!IsBoardFull()) {
 		DrawTurnScreen(0, maxRolls);
 
-		if (playerTurn) {
+		if (isPlayerTurn) {
 			std::cout << "/roll을 입력해 주사위를 굴려주세요.\n";
 			if (!ConsoleInput::WaitForRoll()) {
 				inputClosed = true;
@@ -132,7 +133,7 @@ void YachtDice::GamePlay() {
 		DrawTurnScreen(1, maxRolls);
 
 		for (int roll = 2; roll <= maxRolls; ++roll) {
-			const bool rerolled = playerTurn ? RerollPlayerDice() : RerollComputerDice();
+			const bool rerolled = isPlayerTurn ? RerollPlayerDice() : RerollComputerDice();
 
 			if (inputClosed)
 				return;
@@ -150,7 +151,7 @@ void YachtDice::GamePlay() {
 		std::cout << std::flush;
 		std::this_thread::sleep_for(std::chrono::seconds(2));
 
-		playerTurn = !playerTurn;
+		isPlayerTurn = !isPlayerTurn;
 	}
 }
 
@@ -165,26 +166,14 @@ void YachtDice::GameEnd() {
 	if (playerScore > computerScore) std::cout << "플레이어 승리!\n";
 	else if (playerScore < computerScore) std::cout << "컴퓨터 승리!\n";
 	else std::cout << "무승부!\n";
-	while (true) {
-		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-		int answer = 0;
-		if (!ConsoleInput::ReadInteger(answer)) {
-			inputClosed = true;
-			return;
-		}
-		if (answer == 0 || answer == 1) {
-			playAgain = answer == 1;
-			return;
-		}
-		std::cout << "0 또는 1을 입력하세요.\n";
-	}
+	playAgain = AskPlayAgain();
 }
 
 void YachtDice::GameBoard() {
 	const auto scores = CalculateScores();
-	auto& board = playerTurn ? playerBoard : computerBoard;
+	auto& board = isPlayerTurn ? playerBoard : computerBoard;
 	int selected = -1;
-	if (playerTurn) {
+	if (isPlayerTurn) {
 		std::cout << "\n기록 가능한 항목 (조건 미충족 시 0점):\n";
 		for (int i = 0; i < 12; ++i) {
 			if (board[i] < 0) {
@@ -498,5 +487,5 @@ void YachtDice::DrawTurnScreen(int rollCount, int maxRolls) {
 	else
 		std::cout << "\n\n\n\n\n";	// 주사위 그려질 자리 확보
 
-	std::cout << (playerTurn ? "\n[플레이어의 턴]\n" : "\n[컴퓨터의 턴]\n") << std::flush;
+	std::cout << (isPlayerTurn ? "\n[플레이어의 턴]\n" : "\n[컴퓨터의 턴]\n") << std::flush;
 }

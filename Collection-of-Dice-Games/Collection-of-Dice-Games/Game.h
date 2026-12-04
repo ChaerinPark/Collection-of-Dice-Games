@@ -7,26 +7,32 @@
 
 #include <iostream>
 
-
 class Game {
-
 public:
-	Game() = default;
-	virtual ~Game() = default;
-	virtual void GameLoop() {
-		GameSet();
-		GamePlay();
-		GameEnd();
-	}
+    Game() = default;
+    virtual ~Game() = default;
+    virtual void GameLoop() {
+        GameSet();
+        GamePlay();
+        GameEnd();
+    }
 
-	void ClearConsole() {
-		std::cout << "\x1b[2J\x1b[H";
-	}
+    void ClearConsole() {
+        std::cout << "\x1b[2J\x1b[H";
+    }
 
-	virtual void PrintGameRules() = 0;
+    virtual void PrintGameRules() = 0;
+
+protected:
+    bool isPlayerTurn = true;
+
+    bool RollDiceForWhoGoesFirst();
+    bool DecideFirstPlayer();
+    void PrintGameStart() const;
+    bool AskPlayAgain();
 
 private:
-	virtual void GameSet() = 0;
-	virtual void GamePlay() = 0;
-	virtual void GameEnd() = 0;
+    virtual void GameSet() = 0;
+    virtual void GamePlay() = 0;
+    virtual void GameEnd() = 0;
 };

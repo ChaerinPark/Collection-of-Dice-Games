@@ -85,10 +85,10 @@ void Farkle::GameLoop() {
 	PrintGameRules();
 	do {
 		GameSet();
-		if (inputClosed)
+		if (inputClosed || !std::cin)
 			break;
 		GamePlay();
-		if (inputClosed)
+		if (inputClosed || !std::cin)
 			break;
 		GameEnd();
 	} while (playAgain);
@@ -118,7 +118,7 @@ void Farkle::PrintGameRules() {
 }
 
 void Farkle::GameSet() {
-	std::cout << "\n게임을 시작합니다.\n";
+	PrintGameStart();
 
 	playerTotal = 0;
 	computerTotal = 0;
@@ -127,7 +127,8 @@ void Farkle::GameSet() {
 	playAgain = false;
 	inputClosed = false;
 
-	RollDiceForWhoGoesFirst();
+	if (!RollDiceForWhoGoesFirst())
+		inputClosed = true;
 }
 
 void Farkle::GamePlay() {
@@ -160,53 +161,7 @@ void Farkle::GameEnd() {
 	else
 		std::cout << "무승부!\n";
 
-	while (true) {
-		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-		int answer = 0;
-		if (!ConsoleInput::ReadInteger(answer)) {
-			inputClosed = true;
-			return;
-		}
-		if (answer == 0 || answer == 1) {
-			playAgain = answer == 1;
-			return;
-		}
-		std::cout << "0 또는 1을 입력하세요.\n";
-	}
-}
-
-void Farkle::RollDiceForWhoGoesFirst() {
-	std::cout << "/roll을 입력해 주사위를 굴려 선공을 정해주세요.\n동점인 경우 플레이어가 선공입니다.\n";
-	Dice dice(6);
-	int playerRoll = 0;
-	int comRoll = 0;
-
-	if (!ConsoleInput::WaitForRoll()) {
-		playAgain = false;
-		return;
-	}
-	dice.Roll();
-	dice.DrawDice();
-	playerRoll = dice.GetValue();
-	std::cout << "플레이어가 굴린 숫자: " << playerRoll << '\n';
-
-	std::this_thread::sleep_for(std::chrono::seconds(1));
-
-	std::cout << "\n\r컴퓨터의 턴입니다. 컴퓨터가 주사위를 굴리는 중입니다...\n";
-	dice.Roll();
-	std::this_thread::sleep_for(std::chrono::seconds(2));
-	dice.DrawDice();
-	comRoll = dice.GetValue();
-	std::cout << "\r\x1b[2k컴퓨터가 굴린 숫자: " << comRoll << '\n';
-
-	std::this_thread::sleep_for(std::chrono::seconds(1));
-
-	if (playerRoll >= comRoll)
-		std::cout << "플레이어 선공\n";
-	else
-		std::cout << "컴퓨터 선공\n";
-
-	isPlayerTurn = playerRoll >= comRoll;
+	playAgain = AskPlayAgain();
 }
 
 //held의 모든 값이 false인지 확인하는 함수

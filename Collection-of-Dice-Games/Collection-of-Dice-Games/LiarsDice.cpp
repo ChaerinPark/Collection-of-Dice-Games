@@ -122,10 +122,10 @@ void LiarsDice::GameLoop() {
 	PrintGameRules();
 	do {
 		GameSet();
-		if (inputClosed)
+		if (inputClosed || !std::cin)
 			break;
 		GamePlay();
-		if (inputClosed)
+		if (inputClosed || !std::cin)
 			break;
 		GameEnd();
 	} while (playAgain);
@@ -133,6 +133,7 @@ void LiarsDice::GameLoop() {
 
 void LiarsDice::PrintGameRules() {
 	std::cout
+		<< "==================================\n\n"
 		<< "=== Liar's Dice ===\n"
 		<< "각자 주사위 5개를 숨기고 굴립니다. 상대의 주사위는 볼 수 없습니다.\n"
 		<< "차례마다 양쪽 전체 주사위 중 '눈 X가 N개 이상 있다'고 베팅하거나, 이전 베팅을 '거짓말쟁이!'라고 도전합니다.\n"
@@ -142,7 +143,8 @@ void LiarsDice::PrintGameRules() {
 		<< " - 실제 개수가 베팅보다 적으면 베팅이 틀린 것이므로 베팅자가 주사위 1개를 잃습니다.\n"
 		<< "라운드가 끝나면 남은 주사위를 다시 굴리고, 주사위를 잃은 쪽이 다음 라운드를 시작합니다.\n"
 		<< "주사위를 모두 잃으면 탈락하며, 마지막까지 남은 쪽이 승리합니다.\n"
-		<< "간략화를 위해 1은 와일드로 취급하지 않습니다.\n\n";
+		<< "간략화를 위해 1은 와일드로 취급하지 않습니다.\n\n"
+		<< "==================================\n\n";
 }
 
 
@@ -151,15 +153,14 @@ void LiarsDice::PrintGameRules() {
 
 // 주사위 수를 초기화하고 선공을 정한다.
 void LiarsDice::GameSet() {
-	ClearConsole();
-	std::cout << "\n게임을 시작합니다.\n";
-
+	PrintGameStart();
 	playerCount = kStartDiceCount;
 	computerCount = kStartDiceCount;
 	playAgain = false;
 	inputClosed = false;
 
-	DecideFirstPlayer();
+	if (!DecideFirstPlayer())
+		inputClosed = true;
 }
 
 // 게임이 끝날 때까지 라운드를 반복한다.
@@ -180,54 +181,10 @@ void LiarsDice::GameEnd() {
 	else
 		std::cout << "컴퓨터 승리!\n";
 
-	while (true) {
-		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-		int answer = 0;
-		if (!ConsoleInput::ReadInteger(answer)) {
-			inputClosed = true;
-			return;
-		}
-		if (answer == 0 || answer == 1) {
-			playAgain = answer == 1;
-			return;
-		}
-		std::cout << "0 또는 1을 입력하세요.\n";
-	}
+	playAgain = AskPlayAgain();
 }
 
 // 양쪽이 주사위를 굴려 높은 눈이 먼저 시작한다. 동점이면 다시 굴린다.
-void LiarsDice::DecideFirstPlayer() {
-	std::cout << "\n=== 선공 결정 ===\n/roll을 입력해 주사위를 굴려주세요.\n";
-	Dice dice(kFaceMax);
-	int playerRoll = 0;
-	int computerRoll = 0;
-	do {
-		if (!ConsoleInput::WaitForRoll()) {
-			inputClosed = true;
-			return;
-		}
-		dice.Roll();
-		playerRoll = dice.GetValue();
-		std::cout << "플레이어: " << playerRoll << '\n';
-
-		std::cout << "컴퓨터가 주사위를 굴리는 중입니다...\n" << std::flush;
-		std::this_thread::sleep_for(std::chrono::seconds(2));
-		dice.Roll();
-		computerRoll = dice.GetValue();
-		std::cout << "컴퓨터: " << computerRoll << '\n';
-
-		if (playerRoll == computerRoll)
-			std::cout << "동점이므로 다시 굴립니다.\n/roll을 입력해 주세요.\n";
-	} while (playerRoll == computerRoll);
-
-	playerTurn = playerRoll > computerRoll;
-	if (playerTurn)
-		std::cout << "\n플레이어 선공\n";
-	else
-		std::cout << "\n컴퓨터 선공\n";
-	std::this_thread::sleep_for(std::chrono::seconds(1));
-}
-
 // 한 라운드: 주사위 굴리기 → 베팅과 도전을 번갈아 진행 → 도전이 나오면 공개 후 판정
 void LiarsDice::PlayRound() {
 	StartRound();
@@ -236,16 +193,16 @@ void LiarsDice::PlayRound() {
 
 	bool challenged = false;
 	while (!challenged) {
-		if (playerTurn)
+		if (isPlayerTurn)
 			challenged = PlayerTurn();
 		else
 			challenged = ComputerTurn();
 
 		if (inputClosed)
 			return;
-		// 도전하면 playerTurn은 도전자를 가리킨 채로 남겨 판정에 사용한다.
+		// 도전하면 isPlayerTurn은 도전자를 가리킨 채로 남겨 판정에 사용한다.
 		if (!challenged)
-			playerTurn = !playerTurn;
+			isPlayerTurn = !isPlayerTurn;
 	}
 	ResolveChallenge();
 }
@@ -446,7 +403,7 @@ void LiarsDice::DrawTurnScreen() {
 	DrawHiddenDiceRow(computerCount);
 	std::cout << "\n";
 
-	if (playerTurn)
+	if (isPlayerTurn)
 		std::cout << "[플레이어의 차례]\n";
 	else
 		std::cout << "[컴퓨터의 차례]\n";
@@ -464,16 +421,16 @@ void LiarsDice::ResolveChallenge() {
 
 	const int actual = CountFace(playerDices, playerCount, bidFace)
 		+ CountFace(computerDices, computerCount, bidFace);
-	std::cout << "\n베팅: 눈 " << bidFace << "이(가) " << bidQuantity << "개 이상\n"
-		<< "실제: 눈 " << bidFace << "이(가) " << actual << "개\n";
+	std::cout << "\n베팅: 눈 " << bidFace << "이 " << bidQuantity << "개 이상\n"
+		<< "실제: 눈 " << bidFace << "이 " << actual << "개\n";
 
 	// 도전자는 현재 차례인 쪽이다. 베팅이 맞았으면 도전자가, 틀렸으면 베팅자가 진다.
 	const bool bidWasTrue = actual >= bidQuantity;
 	bool loserIsPlayer = false;
 	if (bidWasTrue)
-		loserIsPlayer = playerTurn;
+		loserIsPlayer = isPlayerTurn;
 	else
-		loserIsPlayer = !playerTurn;
+		loserIsPlayer = !isPlayerTurn;
 
 	if (bidWasTrue)
 		std::cout << "\n베팅이 맞았습니다. 도전자가 주사위 1개를 잃습니다.\n";
@@ -489,7 +446,7 @@ void LiarsDice::ResolveChallenge() {
 		std::cout << "패자: 컴퓨터 (남은 주사위 " << computerCount << "개)\n";
 	}
 
-	playerTurn = loserIsPlayer;
+	isPlayerTurn = loserIsPlayer;
 	std::this_thread::sleep_for(std::chrono::seconds(3));
 }
 

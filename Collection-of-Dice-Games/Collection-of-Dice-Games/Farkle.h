@@ -23,8 +23,6 @@ private:
 	void GameSet() override;
 	void GamePlay() override;
 	void GameEnd() override;
-
-	void RollDiceForWhoGoesFirst();
 	void PlayTurn();
 	void RollUnheldDice();
 
@@ -55,8 +53,6 @@ private:
 	int playerTotal = 0;
 	int computerTotal = 0;
 	int turnScore = 0;
-
-	bool isPlayerTurn = true;
 	bool playerEntered = false;
 	bool computerEntered = false;
 	bool playAgain = false;

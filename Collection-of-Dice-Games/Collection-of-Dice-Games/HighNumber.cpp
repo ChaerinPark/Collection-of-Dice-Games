@@ -34,13 +34,15 @@ void HighNumber::GameLoop() {
 
 void HighNumber::PrintGameRules() {
 	std::cout
+		<< "==================================\n\n"
 		<< "=== High Number ===\n"
 		<< "주사위를 굴려 나온 숫자가 높은 사람이 승리합니다.\n"
-		<< "주사위는 1~100까지의 숫자가 나옵니다.\n";
+		<< "주사위는 1~100까지의 숫자가 나옵니다.\n\n"
+		<< "==================================\n\n";
 }
 
 void HighNumber::GameSet() {
-	std::cout << "\n게임을 시작합니다.\n";
+	PrintGameStart();
 	playerValue = 0;
 	comValue = 0;
 }
@@ -76,15 +78,5 @@ void HighNumber::GameEnd() {
 		return;
 
 	std::cout << "\n게임이 종료되었습니다.\n";
-	while (true) {
-		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-		int input = 0;
-		if (!ConsoleInput::ReadInteger(input))
-			return;
-		if (input == 0 || input == 1) {
-			playAgain = (input == 1);
-			return;
-		}
-		std::cout << "잘못된 입력입니다. 1 또는 0을 입력해주세요.\n";
-	}
+	playAgain = AskPlayAgain();
 }

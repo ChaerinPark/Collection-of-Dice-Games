@@ -1,9 +1,9 @@
-﻿#include "ConsoleInput.h"
-//Name: Chaerin Park
+﻿//Name: Chaerin Park
 //Project: Collection of Dice Games
 //Course: C++ Programming
 //Fall 2026
 
+#include "ConsoleInput.h"
 #include "ShutTheBox.h"
 #include "Color.h"
 
@@ -58,7 +58,7 @@ void ShutTheBox::PrintGameRules() {
 }
 
 void ShutTheBox::GameSet() {
-	std::cout << "\n게임을 시작합니다.\n";
+	PrintGameStart();
 
 	//카드 초기화
 	for (card* c : playerNumCards)
@@ -72,7 +72,8 @@ void ShutTheBox::GameSet() {
 }
 
 void ShutTheBox::GamePlay() {
-	RollDiceForWhoGoesFirst();
+	if (!RollDiceForWhoGoesFirst())
+		return;
 
 	for (int turn = 0; turn < 2; ++turn) {
 		auto& cards = isPlayerTurn ? playerNumCards : comNumCards;
@@ -197,51 +198,7 @@ void ShutTheBox::GameEnd() {
 		return;
 
 	std::cout << "\n게임이 종료되었습니다.\n";
-	while (true) {
-		std::cout << "다시 시작하시겠습니까? (1: 예, 0: 아니오): ";
-		int input = 0;
-		if (!ConsoleInput::ReadInteger(input))
-			return;
-		if (input == 0 || input == 1) {
-			playAgain = (input == 1);
-			return;
-		}
-		std::cout << "잘못된 입력입니다. 1 또는 0을 입력해주세요.\n";
-	}
-}
-
-void ShutTheBox::RollDiceForWhoGoesFirst() {
-	std::cout << "/roll을 입력해 주사위를 굴려 선공을 정해주세요.\n동점인 경우 플레이어가 선공입니다.\n";
-	Dice dice(6);
-	int playerRoll = 0;
-	int comRoll = 0;
-
-	if (!ConsoleInput::WaitForRoll()) {
-		playAgain = false;
-		return;
-	}
-	dice.Roll();
-	dice.DrawDice();
-	playerRoll = dice.GetValue();
-	std::cout << "플레이어가 굴린 숫자: " << playerRoll << '\n';
-
-	std::this_thread::sleep_for(std::chrono::seconds(1));
-
-	std::cout << "\n\r컴퓨터의 턴입니다. 컴퓨터가 주사위를 굴리는 중입니다...\n";
-	dice.Roll();
-	std::this_thread::sleep_for(std::chrono::seconds(2));
-	dice.DrawDice();
-	comRoll = dice.GetValue();
-	std::cout << "\r\x1b[2k컴퓨터가 굴린 숫자: " << comRoll << '\n';
-
-	std::this_thread::sleep_for(std::chrono::seconds(1));
-
-	if (playerRoll >= comRoll)
-		std::cout << "플레이어 선공\n";
-	else
-		std::cout << "컴퓨터 선공\n";
-
-	isPlayerTurn = playerRoll >= comRoll;
+	playAgain = AskPlayAgain();
 }
 
 void ShutTheBox::DrawNumCards() {
